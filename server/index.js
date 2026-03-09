@@ -1,6 +1,8 @@
-const express = require('express');
-const cors = require('cors');
-require('dotenv').config();
+import express from 'express';
+import cors from 'cors';
+import { config } from 'dotenv';
+
+config();
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -8,24 +10,35 @@ const port = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+// Handle uncaught exceptions
+process.on('uncaughtException', (error) => {
+  console.error('Uncaught Exception:', error);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Dreams Kerala Server is running' });
+  res.json({
+    status: 'ok',
+    message: 'Dreams Kerala Server is running',
+    timestamp: new Date().toISOString()
+  });
 });
 
 // Waitlist submission endpoint
 app.post('/api/waitlist', (req, res) => {
   const { email } = req.body;
-  
+
   if (!email) {
     return res.status(400).json({ error: 'Email is required' });
   }
 
   console.log(`New waitlist entry: ${email}`);
-  
-  // In a real app, you'd save this to a database (e.g., Supabase, MongoDB)
-  // For now, we'll just return success
-  res.status(201).json({ 
+
+  res.status(201).json({
     message: 'Successfully joined the waitlist!',
     email: email
   });
@@ -38,4 +51,4 @@ if (process.env.NODE_ENV !== 'production') {
   });
 }
 
-module.exports = app;
+export default app;
